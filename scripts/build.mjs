@@ -6,13 +6,16 @@
 // the sandbox.
 import { createRequire } from 'node:module'
 import { existsSync, rmSync, readdirSync, statSync, mkdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const ROOT = 'C:/Users/\u67e0\u6aac/Desktop/\u6570\u636e/nestjs-watch-compat'
+// The package root is this script's parent, so the script runs from any checkout.
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const TSC_ENTRY = [
-  `${ROOT}/node_modules/typescript/lib/typescript.js`,
-  'C:/Users/\u67e0\u6aac/Desktop/\u6570\u636e/tsbuild/node_modules/typescript/lib/typescript.js',
-].find((candidate) => existsSync(candidate))
+  join(ROOT, 'node_modules/typescript/lib/typescript.js'),
+  // A checkout whose dependency install lives elsewhere may point at it.
+  process.env.DSH_TSC_PATH,
+].filter((candidate) => typeof candidate === 'string').find((candidate) => existsSync(candidate))
 
 if (TSC_ENTRY === undefined) {
   console.log('typescript not found; cannot build lib/')

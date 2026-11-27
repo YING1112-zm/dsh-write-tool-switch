@@ -2,12 +2,15 @@
 // (package/...) directly, then verify it by extracting and loading it.
 import { gzipSync } from 'node:zlib'
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { join, dirname, resolve, relative, sep } from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
-const SRC = 'C:/Users/\u67e0\u6aac/Desktop/\u6570\u636e/nestjs-watch-compat'
-const OUT = 'D:/dsh-plugins/dist'
-const WORK = 'D:/dsh-plugins/_verify'
+// This script's parent is the package root, so the script runs from any checkout.
+const SRC = join(dirname(fileURLToPath(import.meta.url)), '..')
+// Release output: DSH_PACK_OUT overrides it, the default is D:/dsh-plugins/dist.
+const OUT = process.env.DSH_PACK_OUT ?? 'D:/dsh-plugins/dist'
+const WORK = join(OUT, '_verify')
 
 // A package that fails verification is never packed.
 try {

@@ -8,11 +8,22 @@
 //
 // The page reaches the host half through `ctx.connection.rpc.call(CHANNEL, ...)`,
 // so the stand-in connection records the calls and replays a host answer.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
+// Default to the client beside this test, so the gate runs from any checkout.
+// CLIENT_UNDER_TEST overrides the choice: `source` reads the checkout directly
+// and any other value is a path, so an installed copy can be compared without
+// hard-coding this machine.
+const PKG = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CLIENT = process.env.CLIENT_UNDER_TEST === 'source'
-  ? 'C:/Users/\u67e0\u6aac/Desktop/\u6570\u636e/nestjs-watch-compat/client.js'
-  : process.env.CLIENT_UNDER_TEST ?? 'C:/Users/\u67e0\u6aac/.dsh/profiles/desktop/node_modules/dsh-nestjs-watch-compat/client.js'
+  ? join(PKG, 'client.js')
+  : process.env.CLIENT_UNDER_TEST ?? join(PKG, 'client.js')
+if (!existsSync(CLIENT)) {
+  console.log(`client not found: ${CLIENT}`)
+  process.exit(1)
+}
 const source = readFileSync(CLIENT, 'utf8')
 
 // React stand-in: children are kept as the exact argument list, unwrapped, and

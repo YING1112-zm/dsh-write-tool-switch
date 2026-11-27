@@ -8,8 +8,12 @@
 // ship, and never edited by hand.
 import { readdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const ROOT = 'C:/Users/\u67e0\u6aac/Desktop/\u6570\u636e/nestjs-watch-compat'
+// This script's parent is the package root, so the script runs from any checkout.
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+
 const run = (label, args, env = {}) => {
   process.stdout.write(`\n== ${label} ==\n`)
   try {
