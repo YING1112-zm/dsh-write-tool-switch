@@ -57,15 +57,6 @@ declare module 'node:path' {
   export function sep(): string
 }
 
-declare module 'node:child_process' {
-  export function execFile(
-    file: string,
-    args: readonly string[],
-    options: { windowsHide?: boolean },
-    callback: (error: unknown, stdout: string, stderr: string) => void,
-  ): unknown
-}
-
 declare module 'node:fs' {
   export function existsSync(path: string): boolean
   export function readFileSync(path: string, encoding?: string): string

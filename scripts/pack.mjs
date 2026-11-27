@@ -93,10 +93,19 @@ const target = join(OUT, `dsh-write-tool-switch-${VERSION}.tgz`)
 writeFileSync(target, tarball)
 console.log(`packed ${entries.length} files -> ${target} (${tarball.length} bytes)`)
 
-// Verify: extract with the OS tar and load both halves.
 rmSync(WORK, { recursive: true, force: true })
 mkdirSync(WORK, { recursive: true })
-execFileSync('tar', ['-xzf', target, '-C', WORK])
+// Verify: extract and load both halves. The system tar is used because it
+// ships with Windows 10+ and every mainstream Linux; DSH_TAR_PATH overrides
+// it on a machine where it does not. No shell is involved, and both
+// arguments are this script's own paths.
+try {
+  execFileSync(process.env.DSH_TAR_PATH ?? 'tar', ['-xzf', target, '-C', WORK])
+} catch (error) {
+  console.log('the tarball could not be extracted for its self-check:', error?.message ?? error)
+  console.log('packed, but unverified. Set DSH_TAR_PATH to a tar executable and rerun.')
+  process.exit(1)
+}
 const extracted = JSON.parse(readFileSync(join(WORK, 'package/package.json'), 'utf8'))
 console.log('manifest:', extracted.name, extracted.version, '| bundle:', JSON.stringify(extracted.dsh.bundle))
 const entry = await import(`file:///${join(WORK, 'package/lib/index.js').replaceAll('\\', '/')}`)
