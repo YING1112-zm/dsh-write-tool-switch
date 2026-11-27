@@ -1,0 +1,13 @@
+# Installed dependencies (the TypeScript compiler is the only one).
+node_modules/
+
+# Packed release tarballs; releases are published as attachments.
+*.tgz
+
+# Editor and OS noise.
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+

@@ -1,0 +1,1 @@
+![Two write paths side by side: the built-in write stages a temporary file and renames it over the target, which a file watcher reports as several events; the plugin publishes the target in place, which the watcher reports as a single change.](preview.svg)

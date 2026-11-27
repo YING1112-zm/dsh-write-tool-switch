@@ -1,0 +1,33 @@
+# dsh-write-tool-switch layer.
+#
+# One Host plugin row, inserted into the composition. The row's `writeMode` is
+# the mode the plugin starts with the first time; after that the choice made in
+# the settings page ("Write tools") is remembered and wins.
+#
+#   writeMode: plugin   write_safe / edit_safe are registered and the built-in
+#                       write/edit are masked, so exactly one pair of write tools
+#                       is in effect, and every file is published in place (no
+#                       temp file in the tree, identity kept).
+#                       <- a fresh install starts here
+#   writeMode: native   the Host's write/edit tools, unchanged
+#
+# There is no project detection: the settings switch is the whole policy.
+#
+# Other keys:
+#   enabled: true            switch the whole plugin off
+#   touchAfterWrite: false   stamp the file again after the in-place write
+#   tools: {write, edit}     override the two tool names
+#   log: summary             summary | writes | none
+#   debug: false             log every publication decision
+- insert:
+    - id: write-tool-switch
+      name: dsh-write-tool-switch
+      config:
+        enabled: true
+        writeMode: plugin
+        touchAfterWrite: false
+        tools:
+          write: write_safe
+          edit: edit_safe
+        log: summary
+        debug: false

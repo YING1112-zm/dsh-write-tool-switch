@@ -1,0 +1,12 @@
+# Every text file is stored with LF, whatever platform checks it out.
+# The plugin writes whatever line endings a file already has, so the sources
+# and the committed build output must not drift into CRLF on Windows.
+* text=auto eol=lf
+
+# Binary assets must not be transformed.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.tgz binary
+

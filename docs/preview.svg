@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <!-- Two write paths side by side, ending in what a file watcher observes. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left: the atomic write stages a temporary file, then renames over the target. -->
+    <rect x="44" y="44" width="240" height="212" rx="14" fill="#f4f6fa"/>
+    <rect x="76" y="76" width="112" height="80" rx="8" fill="#ffffff" stroke="#b8c4d4" stroke-width="2"/>
+    <rect x="76" y="176" width="176" height="44" rx="8" fill="#ffffff" stroke="#d0d8e4" stroke-width="2" stroke-dasharray="6 5"/>
+    <path d="M92 100h80M92 118h56M92 136h68" stroke="#c2cddc" stroke-width="6"/>
+    <circle cx="208" cy="116" r="16" fill="#ffffff" stroke="#b8c4d4" stroke-width="2"/>
+    <path d="M208 108v10m-5-4 5 5 5-5" stroke="#8b9bb0" stroke-width="2.4"/>
+    <path d="M252 116h0" stroke="#8b9bb0" stroke-width="2.4"/>
+    <path d="M264 116h16" stroke="#8b9bb0" stroke-width="2.4" stroke-dasharray="4 5"/>
+
+    <!-- Right: the in-place write edits the target itself. -->
+    <rect x="356" y="44" width="240" height="212" rx="14" fill="#f4f6fa"/>
+    <rect x="388" y="76" width="112" height="80" rx="8" fill="#ffffff" stroke="#3f7f4f" stroke-width="2"/>
+    <rect x="388" y="176" width="176" height="44" rx="8" fill="#ffffff" stroke="#d0d8e4" stroke-width="2"/>
+    <path d="M404 100h80M404 118h56M404 136h68" stroke="#c2cddc" stroke-width="6"/>
+    <circle cx="520" cy="116" r="16" fill="#ffffff" stroke="#3f7f4f" stroke-width="2"/>
+    <path d="M514 116l5 5 9-11" stroke="#3f7f4f" stroke-width="2.4"/>
+
+    <!-- The watcher's observation, drawn below each path. -->
+    <path d="M104 212h76" stroke="#8b9bb0" stroke-width="3"/>
+    <path d="M112 212v0" stroke="#8b9bb0" stroke-width="3"/>
+    <circle cx="104" cy="212" r="4" fill="#8b9bb0" stroke="none"/>
+    <circle cx="132" cy="212" r="4" fill="#8b9bb0" stroke="none"/>
+    <circle cx="180" cy="212" r="4" fill="#8b9bb0" stroke="none"/>
+
+    <path d="M416 212h76" stroke="#3f7f4f" stroke-width="3"/>
+    <circle cx="416" cy="212" r="4" fill="#3f7f4f" stroke="none"/>
+    <circle cx="492" cy="212" r="4" fill="#3f7f4f" stroke="none"/>
+
+    <!-- The arrow between the two states. -->
+    <path d="M304 150h32" stroke="#7b8b9f" stroke-width="3"/>
+    <path d="M328 142l8 8-8 8" stroke="#7b8b9f" stroke-width="3"/>
+  </g>
+</svg>
