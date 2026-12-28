@@ -205,3 +205,41 @@ test('unmounting disposes the registered route', async () => {
   unmount()
   assert.equal(disposed, true)
 })
+
+test('authenticated RPC owns the route and wraps plugin results on modern Hosts', async () => {
+  let call, disposed = false, mode = 'native'
+  const connection = { rpc: {
+    handle(path, handler) {
+      assert.equal(path, RPC_CHANNEL)
+      call = handler
+      return () => { disposed = true }
+    },
+  } }
+  const unmount = mountChannel({ inject: (_, run) => run({ connection }) }, {
+    getMode: () => ({ mode }),
+    setMode(next) {
+      if (!next) throw new Error('missing mode')
+      mode = next
+      return { mode }
+    },
+  }, silent)
+  assert.deepEqual(await call('getMode', null), { ok: true, value: { mode: 'native' } })
+  for (const next of ['plugin', 'native']) {
+    const expected = { ok: true, value: { mode: next } }
+    assert.deepEqual(await call('setMode', { args: { mode: next } }), expected)
+    assert.deepEqual(await call('describe', {}), expected)
+  }
+  assert.equal((await call('setMode', {})).error.message, 'missing mode')
+  assert.equal((await call('other', {})).ok, false)
+  unmount()
+  assert.equal(disposed, true)
+})
+
+test('no unguarded route when both authentication APIs are absent', () => {
+  let attempted = false
+  mountChannel({ inject: (_, run) => run({
+    connection: {},
+    effect() { attempted = true },
+  }) }, {}, silent)
+  assert.equal(attempted, false)
+})

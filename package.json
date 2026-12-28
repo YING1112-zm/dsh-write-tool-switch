@@ -1,6 +1,6 @@
 {
   "name": "dsh-write-tool-switch",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "Switches which write tools the agent uses. The alternative set publishes files in place instead of staging a temporary file and renaming over it, so a watcher such as nest --watch, tsc --watch, Vite or nodemon sees one change and is not interrupted.",
   "type": "module",
   "main": "lib/index.js",
@@ -23,7 +23,7 @@
   ],
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.2-rc.1 <0.4.0"
+    "dsh": ">=0.2.2-rc.1 <0.4.0 || >=0.4.0-rc.1 <0.5.0"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

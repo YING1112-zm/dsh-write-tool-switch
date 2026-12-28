@@ -3,10 +3,8 @@
  *
  * The settings page cannot reach a Host service by name: what a browser half may
  * call is fixed at build time by the app's remote assembly, and a third-party
- * plugin is not part of it. So the plugin mounts its own HTTP channel instead,
- * the same way `dsh-any-background` and the Host's own `/api` transport do:
- * `webServer.register()` under a path of the plugin's own, guarded by the
- * Connection service's Host/Origin fence.
+ * plugin is not part of it. Use the authenticated Connection RPC registry on new Hosts,
+ * and the guarded WebServer route on older Hosts.
  *
  * Wire shape (the same envelope the Host's own client RPC uses):
  *
@@ -37,7 +35,12 @@ export interface ChannelHandlers {
 /** The Host services the channel mounts through. */
 interface WebContext {
   effect(factory: () => () => void, label: string): unknown
-  connection: { requestRejection(req: unknown): number | undefined }
+  connection: {
+    requestRejection?(req: unknown): number | undefined
+    rpc?: {
+      handle(channel: string, handler: (method: string, payload: { args?: Record<string, unknown> } | null) => unknown): unknown
+    }
+  }
   webServer: {
     register(route: {
       kind: 'prefix'
@@ -87,6 +90,27 @@ export function mountChannel(
   let dispose: unknown
   try {
     ctx.inject(['connection', 'webServer'], (webCtx) => {
+      const connection = webCtx.connection
+      // DSH 0.4 registers auth-required routes and wraps the result itself.
+      // Keep the legacy route only where its request guard is available.
+      if (typeof connection.requestRejection !== 'function') {
+        const rpc = connection.rpc
+        if (typeof rpc?.handle !== 'function') {
+          log.write('no authenticated settings channel available')
+          return
+        }
+        dispose = rpc.handle(RPC_CHANNEL, (method, payload) => {
+          try {
+            const value = dispatch(handlers, method, payload?.args ?? {})
+            if (value !== undefined) return { ok: true, value }
+            return { ok: false, error: { code: 'dsh-write-tool-switch/unknown-method', message: 'unknown method ' + method, details: {} } }
+          } catch (error) {
+            return { ok: false, error: { code: 'dsh-write-tool-switch/failed', message: (error as Error)?.message ?? String(error), details: {} } }
+          }
+        })
+        return
+      }
+      const rejectRequest = connection.requestRejection.bind(connection)
       dispose = webCtx.effect(() => webCtx.webServer.register({
         kind: 'prefix',
         path: RPC_CHANNEL,
@@ -94,7 +118,7 @@ export function mountChannel(
           // The same Host/Origin fence the Host's own `/api` transport applies,
           // so another origin's page cannot drive this plugin.
           try {
-            const rejection = webCtx.connection.requestRejection(req)
+            const rejection = rejectRequest(req)
             if (rejection !== undefined) {
               res.writeHead(rejection)
               res.end(rejection === 401 ? 'unauthorized' : 'forbidden')
